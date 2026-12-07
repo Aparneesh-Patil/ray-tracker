@@ -23,5 +23,19 @@
 * [X] Render multiple spheres
 * [X] Explain the entire pipeline from camera to pixel
 
+# Week 3
+
+## Week Goal
+* [ ] Understand why one ray per pixel causes jagged edges
+* [ ] Implement multiple samples per pixel
+* [ ] Average sample colors correctly
+* [ ] Understand random sampling inside a pixel
+* [ ] Make camera position configurable
+* [ ] Make camera orientation configurable
+* [ ] Add field of view
+* [ ] Understand camera basis vectors
+* [ ] Render the same scene from different viewpoints
+* [ ] Save comparison images
+
 ## Resources
 
