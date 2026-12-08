@@ -6,12 +6,20 @@
 #include "hittable.h"
 #include "hittable_list.h"
 #include "color.h"
+#include "material.h"
 
 class camera {
   public:
     double aspect_ratio = 16.0 / 9.0;
     int image_width = 400;
     int samples_per_pixel = 10;
+    int max_depth = 10; // to prevent infinite recursion
+    double vfov = 90;
+    point3 lookfrom = point3(0,0,0);   
+    point3 lookat   = point3(0,0,-1);  
+    vec3   vup      = vec3(0,1,0); 
+    double defocus_angle = 0;
+    double focus_dist = 10;
 
     // public camera methods
     void render(const hittable_list& world) {
@@ -22,7 +30,7 @@ class camera {
                 color pixel_color(0,0,0);
                 for (int sample = 0; sample < samples_per_pixel; sample++) {
                     ray r = get_ray(i, j);
-                    pixel_color += ray_color(r, world);
+                    pixel_color += ray_color(r, max_depth, world);
                 }
                 write_color(std::cout, pixel_samples_scale * pixel_color);
             }
@@ -37,6 +45,9 @@ class camera {
     point3 upper_left_pixel_loc;    
     vec3   pixel_delta_u;  
     vec3   pixel_delta_v; 
+    vec3   u, v, w;
+    vec3   defocus_disk_u;       
+    vec3   defocus_disk_v;             
 
     // private camera methods
     void initialize() {
@@ -44,20 +55,29 @@ class camera {
         image_height = (image_height < 1) ? 1 : image_height;
         pixel_samples_scale = 1.0 / samples_per_pixel;
         
-        center = point3(0, 0, 0);
+        center = lookfrom;
 
-        double focal_length = 1.0;
-        double viewport_height = 2.0;
+        double theta = degrees_to_radians(vfov);
+        double h = std::tan(theta/2);
+        double viewport_height = 2 * h * focus_dist;
         double viewport_width = viewport_height * (double(image_width)/image_height);
 
-        vec3 viewport_u = vec3(viewport_width, 0, 0);
-        vec3 viewport_v = vec3(0, -viewport_height, 0);
+        w = unit_vector(lookfrom - lookat);
+        u = unit_vector(cross(vup, w));
+        v = cross(w, u);
+
+        vec3 viewport_u = viewport_width * u;    
+        vec3 viewport_v = viewport_height * -1 * v;  
 
         pixel_delta_u = viewport_u / image_width;
         pixel_delta_v = viewport_v / image_height;
 
-        vec3 viewport_upper_left = center - vec3(0, 0, focal_length) - viewport_u/2 - viewport_v/2;
+        vec3 viewport_upper_left = center - (focus_dist * w) - viewport_u/2 - viewport_v/2;
         upper_left_pixel_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
+
+        auto defocus_radius = focus_dist * std::tan(degrees_to_radians(defocus_angle / 2));
+        defocus_disk_u = u * defocus_radius;
+        defocus_disk_v = v * defocus_radius;
     }
 
     ray get_ray(int i, int j) const {
@@ -67,7 +87,7 @@ class camera {
         auto offset = sample_square();
         auto pixel_sample = upper_left_pixel_loc + ((i + offset.x()) * pixel_delta_u) + ((j + offset.y()) * pixel_delta_v);
 
-        auto ray_origin = center;
+        auto ray_origin = (defocus_angle <= 0) ? center : defocus_disk_sample();
         auto ray_direction = pixel_sample - ray_origin;
 
         return ray(ray_origin, ray_direction);
@@ -78,11 +98,24 @@ class camera {
         return vec3(random_double() - 0.5, random_double() - 0.5, 0);
     }
 
-    color ray_color(const ray& r, const hittable_list& world) {
+    point3 defocus_disk_sample() const {
+        // Returns a random point in the camera defocus disk.
+        auto p = random_in_unit_disk();
+        return center + (p.x() * defocus_disk_u) + (p.y() * defocus_disk_v);
+    }
+
+    color ray_color(const ray& r, int depth, const hittable& world) const {
+        if (depth <= 0)
+            return color(0,0,0);
+
         hit_record rec;
 
-        if (world.hit(r, interval(0, infinity), rec)) {
-            return 0.5 * color(rec.normal.x() + 1, rec.normal.y() + 1, rec.normal.z() + 1);
+        if (world.hit(r, interval(0.001, infinity), rec)) {
+            ray scattered;
+            color attenuation;
+            if (rec.mat->scatter(r, rec, attenuation, scattered))
+                return attenuation * ray_color(scattered, depth-1, world);
+            return color(0,0,0);
         }
 
         // background color
