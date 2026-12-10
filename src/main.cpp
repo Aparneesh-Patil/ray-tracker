@@ -5,6 +5,8 @@
 #include "material.h"
 #include "sphere.h"
 #include "triangle.h"
+#include "mesh.h"
+#include "bvh.h"
 
 int main() {
     hittable_list world;
@@ -20,22 +22,22 @@ int main() {
     ));
 
     // Main subject: red triangle
-    world.add(make_shared<triangle>(
-        point3(-0.9, 0, -1),
-        point3( 0.9, 0, -1),
-        point3( 0.0, 1.8, -1),
-        red
-    ));
+    try {
+        hittable_list mesh = load_obj("../models/pyramid.obj", red);
+        world.add(make_shared<bvh_node>(mesh));
+    }
+    catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
 
     // Reflective sphere to the left
-    world.add(make_shared<sphere>(
-        point3(-1.35, 0.5, 0), 0.5, silver
-    ));
+    world.add(make_shared<sphere>(point3(-1.35, 0.5, 0), 0.5, silver));
 
     // Glass sphere to the right
-    world.add(make_shared<sphere>(
-        point3(1.25, 0.5, 0), 0.5, glass
-    ));
+    world.add(make_shared<sphere>(point3(1.25, 0.5, 0), 0.5, glass));
+
+    world = hittable_list(make_shared<bvh_node>(world));
 
     camera cam;
 

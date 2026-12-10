@@ -6,7 +6,10 @@
 
 class sphere : public hittable {
   public:
-    sphere(const point3& center, double radius, shared_ptr<material> mat) : center(center), radius(std::fmax(0,radius)), mat(mat) {}
+    sphere(const point3& center, double radius, shared_ptr<material> mat) : center(center), radius(std::fmax(0,radius)), mat(mat) {
+        vec3 extent(this->radius, this->radius, this->radius);
+        bbox = aabb(center - extent, center + extent);
+    }
 
     bool hit(const ray& r, interval ray_t, hit_record& rec) const override {
         vec3 oc = center - r.origin();
@@ -37,10 +40,15 @@ class sphere : public hittable {
         return true;
     }
 
+    aabb bounding_box() const override {
+        return bbox;
+    }
+
   private:
     point3 center;
     double radius;
     shared_ptr<material> mat;
+    aabb bbox;
 };
 
 #endif

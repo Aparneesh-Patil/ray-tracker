@@ -28,6 +28,15 @@ class interval {
     }
 
     static const interval empty, universe;
+
+    // smallest interval enclosing both input intervals
+    interval(const interval& a, const interval& b) : min(std::fmin(a.min, b.min)), max(std::fmax(a.max, b.max)) {}
+
+    // increase total interval width by delta
+    interval expand(double delta) const {
+        double padding = delta / 2;
+        return interval(min - padding, max + padding);
+    }
 };
 
 const interval interval::empty    = interval(+infinity, -infinity);
