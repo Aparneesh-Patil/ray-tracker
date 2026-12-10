@@ -8,7 +8,7 @@
 
 class bvh_node : public hittable {
 public:
-    explicit bvh_node(hittable_list list) : bvh_node(list.objects, 0, list.objects.size()) {}
+    bvh_node(hittable_list list) : bvh_node(list.objects, 0, list.objects.size()) {}
 
     bvh_node(std::vector<shared_ptr<hittable>>& objects, std::size_t start, std::size_t end) {
         if (start >= end || end > objects.size())

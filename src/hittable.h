@@ -12,6 +12,8 @@ class hit_record {
     shared_ptr<material> mat;
     vec3 normal;
     double t;
+    double u = 0.0;
+    double v = 0.0;
 
     bool front_face;
     
