@@ -4,6 +4,7 @@
 #include "color.h"
 #include "interval.h"
 #include "rtw_stb_image.h"
+#include "perlin.h"
 
 class texture {
 public:
@@ -35,37 +36,82 @@ private:
 };
 
 class image_texture : public texture {
+    public:
+        image_texture(const char* filename) : image(filename) {}
+
+        color value(double u, double v, const point3& p) const override {
+            // Cyan means the image could not be loaded.
+            if (image.height() <= 0)
+                return color(0, 1, 1);
+
+            u = interval(0, 1).clamp(u);
+            v = 1.0 - interval(0, 1).clamp(v);
+
+            int i = int(u * image.width());
+            int j = int(v * image.height());
+
+            const unsigned char* pixel = image.pixel_data(i, j);
+
+            const double scale = 1.0 / 255.0;
+
+            return color(scale * pixel[0], scale * pixel[1], scale * pixel[2]);
+        }
+
+    private:
+        rtw_image image;
+    };
+
+    class noise_texture : public texture {
+        public:
+            noise_texture(double scale) : scale(scale) {}
+
+            color value(double u, double v,const point3& p) const override {
+                return color(0.5, 0.5, 0.5) * (1 + std::sin(scale * p.z() + 10 * noise.turb(p, 7)));
+            }
+
+    private:
+        perlin noise;
+        double scale;
+};
+
+class hdr_texture : public texture {
 public:
-    image_texture(const char* filename) : image(filename) {}
+
+    hdr_texture(const char* filename)
+        : image(filename) {}
 
     color value(
         double u,
         double v,
-        const point3& p
-    ) const override {
-        // Cyan means the image could not be loaded.
-        if (image.height() <= 0)
-            return color(0, 1, 1);
+        const point3& p) const override {
 
-        u = interval(0, 1).clamp(u);
+        // Wrap horizontal coordinates.
+        u = u - std::floor(u);
+
+        // Clamp and flip vertical coordinates.
         v = 1.0 - interval(0, 1).clamp(v);
 
-        int i = int(u * image.width());
-        int j = int(v * image.height());
+        int i = static_cast<int>(
+            u * image.width()
+        );
 
-        const unsigned char* pixel = image.pixel_data(i, j);
+        int j = static_cast<int>(
+            v * image.height()
+        );
 
-        const double scale = 1.0 / 255.0;
+        const float* pixel =
+            image.pixel_data(i, j);
 
+        // Return the original HDR values.
         return color(
-            scale * pixel[0],
-            scale * pixel[1],
-            scale * pixel[2]
+            pixel[0],
+            pixel[1],
+            pixel[2]
         );
     }
 
 private:
-    rtw_image image;
+    hdr_image image;
 };
 
 #endif

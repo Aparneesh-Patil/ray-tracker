@@ -3,25 +3,37 @@
 
 #include "vec3.h"
 
-class ray{
+class ray {
     public:
-        // constructors
-        ray(){}
-        ray(const point3& origin, const vec3& direction) : orig(origin), dir(direction) {}
+        // Constructors
+        ray() {}
 
-        // accessors
-        const point3& origin() const  { return orig; }
-        const vec3& direction() const { return dir; }
+        ray(const point3& origin, const vec3& direction, double time) : orig(origin), dir(direction), tm(time) {}
 
-        // given a time t, gets you the point at which the ray is at (makes sure the object isn't changed)
-        point3 at(double t) const{
-            return orig + t*dir;
+        ray(const point3& origin, const vec3& direction) : ray(origin, direction, 0) {}
+
+        // Accessors
+        const point3& origin() const {
+            return orig;
+        }
+
+        const vec3& direction() const {
+            return dir;
+        }
+
+        double time() const {
+            return tm;
+        }
+
+        // Get the point along the ray at parameter t.
+        point3 at(double t) const {
+            return orig + t * dir;
         }
 
     private:
         point3 orig;
         vec3 dir;
+        double tm = 0;
 };
-
 
 #endif

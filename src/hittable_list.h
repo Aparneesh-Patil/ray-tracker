@@ -45,6 +45,29 @@ class hittable_list : public hittable {
     aabb bounding_box() const override {
         return bbox;
     }
+
+    double pdf_value(const point3& origin, const vec3& direction,double time = 0.0) const override {
+        if (objects.empty())
+            return 0.0;
+
+        double weight = 1.0 / objects.size();
+
+        double sum = 0.0;
+
+        for (const auto& object : objects) {
+            sum += weight * object->pdf_value(origin, direction, time);
+        }
+
+        return sum;
+    }
+
+    vec3 random(const point3& origin,double time = 0.0) const override {
+        if (objects.empty())
+            return vec3(1, 0, 0);
+
+        int index = random_int(0, static_cast<int>(objects.size()) - 1);
+        return objects[index]->random(origin, time);
+    }
     
   private:
     aabb bbox;

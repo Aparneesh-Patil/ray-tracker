@@ -1,0 +1,29 @@
+# Octahedron with vertex normals
+
+# Vertices
+v  1  0  0
+v -1  0  0
+v  0  1  0
+v  0 -1  0
+v  0  0  1
+v  0  0 -1
+
+# Vertex normals
+vn  1  0  0
+vn -1  0  0
+vn  0  1  0
+vn  0 -1  0
+vn  0  0  1
+vn  0  0 -1
+
+# Top triangles
+f 3//3 5//5 1//1
+f 3//3 1//1 6//6
+f 3//3 6//6 2//2
+f 3//3 2//2 5//5
+
+# Bottom triangles
+f 4//4 1//1 5//5
+f 4//4 6//6 1//1
+f 4//4 2//2 6//6
+f 4//4 5//5 2//2
