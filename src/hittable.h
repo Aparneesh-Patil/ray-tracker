@@ -9,12 +9,9 @@ class material;
 class hit_record {
 public:
   point3 p;
-
   shared_ptr<material> mat;
-
   vec3 normal;
   vec3 geometric_normal;
-
   double t;
   double u = 0.0;
   double v = 0.0;

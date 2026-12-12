@@ -18,21 +18,17 @@ public:
 };
 
 class solid_color : public texture {
-public:
-    solid_color(const color& albedo) : albedo(albedo) {}
+    public:
+        solid_color(const color& albedo) : albedo(albedo) {}
 
-    solid_color(double r, double g, double b) : solid_color(color(r, g, b)) {}
+        solid_color(double r, double g, double b) : solid_color(color(r, g, b)) {}
 
-    color value(
-        double u,
-        double v,
-        const point3& p
-    ) const override {
-        return albedo;
-    }
+        color value(double u, double v, const point3& p) const override {
+            return albedo;
+        }
 
-private:
-    color albedo;
+    private:
+        color albedo;
 };
 
 class image_texture : public texture {
@@ -59,15 +55,15 @@ class image_texture : public texture {
 
     private:
         rtw_image image;
-    };
+};
 
-    class noise_texture : public texture {
-        public:
-            noise_texture(double scale) : scale(scale) {}
+class noise_texture : public texture {
+    public:
+        noise_texture(double scale) : scale(scale) {}
 
-            color value(double u, double v,const point3& p) const override {
-                return color(0.5, 0.5, 0.5) * (1 + std::sin(scale * p.z() + 10 * noise.turb(p, 7)));
-            }
+        color value(double u, double v,const point3& p) const override {
+            return color(0.5, 0.5, 0.5) * (1 + std::sin(scale * p.z() + 10 * noise.turb(p, 7)));
+        }
 
     private:
         perlin noise;
@@ -75,43 +71,43 @@ class image_texture : public texture {
 };
 
 class hdr_texture : public texture {
-public:
+    public:
 
-    hdr_texture(const char* filename)
-        : image(filename) {}
+        hdr_texture(const char* filename)
+            : image(filename) {}
 
-    color value(
-        double u,
-        double v,
-        const point3& p) const override {
+        color value(
+            double u,
+            double v,
+            const point3& p) const override {
 
-        // Wrap horizontal coordinates.
-        u = u - std::floor(u);
+            // Wrap horizontal coordinates.
+            u = u - std::floor(u);
 
-        // Clamp and flip vertical coordinates.
-        v = 1.0 - interval(0, 1).clamp(v);
+            // Clamp and flip vertical coordinates.
+            v = 1.0 - interval(0, 1).clamp(v);
 
-        int i = static_cast<int>(
-            u * image.width()
-        );
+            int i = static_cast<int>(
+                u * image.width()
+            );
 
-        int j = static_cast<int>(
-            v * image.height()
-        );
+            int j = static_cast<int>(
+                v * image.height()
+            );
 
-        const float* pixel =
-            image.pixel_data(i, j);
+            const float* pixel =
+                image.pixel_data(i, j);
 
-        // Return the original HDR values.
-        return color(
-            pixel[0],
-            pixel[1],
-            pixel[2]
-        );
-    }
+            // Return the original HDR values.
+            return color(
+                pixel[0],
+                pixel[1],
+                pixel[2]
+            );
+        }
 
-private:
-    hdr_image image;
+    private:
+        hdr_image image;
 };
 
 #endif
